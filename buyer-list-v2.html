@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buyer List Pro — Qualificação Inteligente de Buyers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Executive Noir Palette */
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-tertiary: #1a1a24;
+            --bg-card: rgba(26, 26, 36, 0.7);
+            --gold-primary: #c9a227;
+            --gold-light: #e8d5a3;
+            --gold-dark: #9a7b1a;
+            --gold-glow: rgba(201, 162, 39, 0.15);
+            --text-primary: #f5f5f7;
+            --text-secondary: #8b8b9e;
+            --text-muted: #5a5a6e;
+            --accent-success: #2d5a3d;
+            --accent-success-text: #4ade80;
+            --accent-warning: #7c5c1a;
+            --accent-warning-text: #fbbf24;
+            --accent-danger: #5a1f1f;
+            --accent-danger-text: #f87171;
+            --accent-info: #1e3a5f;
+            --accent-info-text: #60a5fa;
+            --border-subtle: rgba(201, 162, 39, 0.1);
+            --border-gold: rgba(201, 162, 39, 0.3);
+            --shadow-gold: 0 4px 40px rgba(201, 162, 39, 0.1);
+            --shadow-dark: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --glass: rgba(26, 26, 36, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-weight: 400;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            z-index: 1000;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Typography */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 600; }
+        h2 { font-size: 2rem; font-weight: 500; }
+        h3 { font-size: 1.5rem; font-weight: 500; }
+        h4 { font-size: 1.25rem; font-weight: 500; }
+
+        /* Layout Principal */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .sidebar-header {
+            padding: 40px 32px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.75rem;
+            color: var(--gold-primary);
+            margin-bottom: 4px;
+            font-style: italic;
+        }
+
+        .sidebar-header p {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 24px 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 20px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 400;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--gold-primary);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-item:hover::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item.active {
+            background: var(--glass);
+            color: var(--gold-primary);
+            border: 1px solid var(--border-gold);
+        }
+
+        .nav-item.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 1.5;
+        }
+
+        .sidebar-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--bg-primary);
+            font-size: 0.9rem;
+            border: 2px solid var(--gold-light);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .user-details p {
+            font-size: 0.9rem;
+            margin: 0;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .user-details small {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* Conteúdo Principal */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 40px 48px;
+            background: var(--bg-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 48px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .page-title h2 {
+            font-size: 2.25rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            text-decoration: none;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+            color: var(--bg-primary);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(201, 162, 39, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-gold);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gold-glow);
+            border-color: var(--gold-primary);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-sm {
+            padding: 8px 16px;
+            font-size: 0.75rem;
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-gold);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .card-header {
+            padding: 28px 32px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            font-size: 1.35rem;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .card-body {
+            padding: 32px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .stat-card {
+            background: var(--glass);
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::after {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-gold);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .stat-card .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .stat-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .stat-icon.gold { color: var(--gold-primary); }
+        .stat-icon.success { color: var(--accent-success-text); }
+        .stat-icon.info { color: var(--accent-info-text); }
+
+        .stat-card h4 {
+            font-size: 2.5rem;
+            margin-bottom: 6px;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+        }
+
+        .stat-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            font-weight: 300;
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 12px;
+            font-weight: 500;
+        }
+
+        .stat-change.positive { color: var(--accent-success-text); }
+        .stat-change.negative { color: var(--accent-danger-text); }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+
+        /* Tabela */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th, td {
+            padding: 18px 20px;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        tr {
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.2s ease;
+        }
+
+        tr:hover {
+            background: rgba(201, 162, 39, 0.03);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-gold {
+            background: rgba(201, 162, 39, 0.15);
+            color: var(--gold-primary);
+            border: 1px solid rgba(201, 162, 39, 0.3);
+        }
+
+        .badge-success {
+            background: var(--accent-success);
+            color: var(--accent-success-text);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .badge-warning {
+            background: var(--accent-warning);
+            color: var(--accent-warning-text);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .badge-danger {
+            background: var(--accent-danger);
+            color: var(--accent-danger-text);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .badge-navy {
+            background: rgba(139, 139, 158, 0.15);
+            color: var(--text-secondary);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Score Badge - Premium Ring */
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 1.1rem;
+            font-family: 'Cormorant Garamond', serif;
+            position: relative;
+        }
+
+        .score-badge::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, var(--gold-primary), var(--gold-light), var(--gold-primary));
+            z-index: -1;
+            opacity: 0.5;
+        }
+
+        .score-high {
+            background: var(--bg-secondary);
+            color: var(--accent-success-text);
+            border: 2px solid var(--accent-success-text);
+        }
+
+        .score-high::before {
+            background: conic-gradient(from 0deg, var(--accent-success-text), #86efac, var(--accent-success-text));
+        }
+
+        .score-medium {
+            background: var(--bg-secondary);
+            color: var(--accent-warning-text);
+            border: 2px solid var(--accent-warning-text);
+        }
+
+        .score-medium::before {
+            background: conic-gradient(from 0deg, var(--accent-warning-text), #fde047, var(--accent-warning-text));
+        }
+
+        .score-low {
+            background: var(--bg-secondary);
+            color: var(--accent-danger-text);
+            border: 2px solid var(--accent-danger-text);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        /* Filtros */
+        .filters-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+            padding: 20px 24px;
+            background: var(--glass);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 10px 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-width: 160px;
+            color: var(--text-primary);
+        }
+
+        /* Status Pipeline */
+        .pipeline-status {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-novo { background: var(--text-muted); }
+        .status-contatado { background: var(--accent-info-text); }
+        .status-reuniao { background: var(--accent-warning-text); }
+        .status-negociacao { background: var(--gold-primary); }
+        .status-fechado { background: var(--accent-success-text); }
+        .status-descartado { background: var(--accent-danger-text); }
+
+        /* Timeline CRM */
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, var(--gold-primary), transparent);
+            opacity: 0.3;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            box-shadow: 0 0 0 4px var(--gold-glow);
+        }
+
+        .timeline-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .timeline-content {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+        }
+
+        .timeline-author {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        /* Modal - Glassmorphism Enhanced */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 15, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6), var(--shadow-gold);
+        }
+
+        .modal-header {
+            padding: 32px 40px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            font-size: 1.75rem;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        .modal-body {
+            padding: 32px 40px;
+        }
+
+        .modal-footer {
+            padding: 24px 40px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        /* Company Detail */
+        .company-header {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .company-logo {
+            width: 72px;
+            height: 72px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'Cormorant Garamond', serif;
+            box-shadow: var(--shadow-gold);
+        }
+
+        .company-info h3 {
+            font-size: 1.75rem;
+            margin-bottom: 6px;
+        }
+
+        .company-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .company-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Tabs - Premium */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 32px;
+            padding-bottom: 0;
+        }
+
+        .tab {
+            padding: 14px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            color: var(--gold-primary);
+            border-bottom-color: var(--gold-primary);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-dark), var(--gold-primary));
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 3px;
+        }
+
+        /* AI Rationale - Premium Card */
+        .ai-rationale {
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.08) 0%, rgba(26, 26, 36, 0.4) 100%);
+            border-left: 3px solid var(--gold-primary);
+            padding: 24px;
+            border-radius: 0 12px 12px 0;
+            margin-top: 24px;
+        }
+
+        .ai-rationale h5 {
+            color: var(--gold-primary);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .ai-rationale p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-style: italic;
+        }
+
+        /* Loading - Cinematic */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-primary);
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--glass-border);
+            border-top-color: var(--gold-primary);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+            position: relative;
+        }
+
+        .spinner::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid transparent;
+            border-top-color: var(--gold-light);
+            animation: spin 1.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 32px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .loading-subtext {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 12px;
+            font-style: italic;
+        }
+
+        /* Lista de atividades recentes */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px;
+            border-radius: 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            transition: all 0.2s ease;
+        }
+
+        .activity-item:hover {
+            border-color: var(--border-gold);
+        }
+
+        .activity-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-secondary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-content p {
+            font-size: 0.95rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .activity-content small {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Responsivo */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 24px;
+            }
+            
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+        }
+
+        /* Utilitários */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-4 { margin-top: 32px; }
+        .mb-4 { margin-bottom: 32px; }
+
+        /* Tela específica */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Lista de mandatos */
+        .mandato-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 28px 32px;
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.2s ease;
+        }
+
+        .mandato-card:hover {
+            background: rgba(201, 162, 39, 0.03);
+        }
+
+        .mandato-card:last-child {
+            border-bottom: none;
+        }
+
+        .mandato-info h4 {
+            font-size: 1.25rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .mandato-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .mandato-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Etapas do formulário - Elegant Stepper */
+        .form-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 48px;
+            position: relative;
+            padding: 0 40px;
+        }
+
+        .form-steps::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 80px;
+            right: 80px;
+            height: 1px;
+            background: linear-gradient(90deg, var(--glass-border), var(--gold-primary), var(--glass-border));
+            opacity: 0.3;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background: var(--gold-primary);
+            color: var(--bg-primary);
+            border-color: var(--gold-primary);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .step.completed .step-number {
+            background: var(--accent-success);
+            color: var(--accent-success-text);
+            border-color: var(--accent-success-text);
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: var(--gold-primary);
+        }
+
+        /* Checkbox e Radio customizados */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg-secondary);
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--border-gold);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--gold-primary);
+        }
+
+        /* Export options */
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .export-card {
+            padding: 32px;
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--glass);
+        }
+
+        .export-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .export-card svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+            color: var(--gold-primary);
+        }
+
+        .export-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+
+        .export-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Seletor de status CRM */
+        .status-selector {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-option {
+            padding: 10px 20px;
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .status-option:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .status-option.active {
+            background: var(--gold-primary);
+            border-color: var(--gold-primary);
+            color: var(--bg-primary);
+        }
+
+        /* Tags de segmento */
+        .segment-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .segment-tag {
+            padding: 6px 16px;
+            background: var(--bg-tertiary);
+            color: var(--gold-primary);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-gold);
+            font-weight: 500;
+        }
+
+        /* Info grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .info-item {
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .info-item span {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        /* Gradient text accent */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Elegant divider */
+        .elegant-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+            margin: 32px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>Buyer List Pro</h1>
+                <p>Qualificação Inteligente</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-screen="dashboard" onclick="navigateTo('dashboard')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-screen="mandatos" onclick="navigateTo('mandatos')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Mandatos
+                </div>
+                <div class="nav-item" data-screen="novo-mandato" onclick="navigateTo('novo-mandato')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/></svg>
+                    Novo Mandato
+                </div>
+                <div class="nav-item" data-screen="buyer-list" onclick="navigateTo('buyer-list')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    Buyer List
+                </div>
+                <div class="nav-item" data-screen="exportar" onclick="navigateTo('exportar')">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Exportar
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">JD</div>
+                    <div class="user-details">
+                        <p>João Daniel</p>
+                        <small>Associado</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="main-content">
+            <!-- TELA 1: DASHBOARD -->
+            <div id="screen-dashboard" class="screen active">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Dashboard</h2>
+                        <p>Visão geral dos seus mandatos e buyers qualificados</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="navigateTo('novo-mandato')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Novo Mandato
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon gold">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <h4 class="gradient-text">12</h4>
+                        <p>Mandatos Ativos</p>
+                        <div class="stat-change positive">+2 este mês</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon gold">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        </div>
+                        <h4 class="gradient-text">487</h4>
+                        <p>Buyers Qualificados</p>
+                        <div class="stat-change positive">+56 novos</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h4>89%</h4>
+                        <p>Taxa de Fit Média</p>
+                        <div class="stat-change positive">+3.2%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon info">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        </div>
+                        <h4>34</h4>
+                        <p>Reuniões Agendadas</p>
+                        <div class="stat-change positive">+8 esta semana</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Mandatos Recentes</h3>
+                            <button class="btn btn-outline btn-sm" onclick="navigateTo('mandatos')">Ver Todos</button>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="mandato-card">
+                                <div class="mandato-info">
+                                    <h4>Indústria de Componentes Automotivos</h4>
+                                    <div class="mandato-meta">
+                                        <span>Setor: Automotivo</span>
+                                        <span>Porte: R$ 150-300M</span>
+                                        <span>Buyers: 42</span>
+                                    </div>
+                                </div>
+                                <div class="mandato-actions">
+                                    <span class="badge badge-success">Ativo</span>
+                                </div>
+                            </div>
+                            <div class="mandato-card">
+                                <div class="mandato-info">
+                                    <h4>Software de Gestão Logística</h4>
+                                    <div class="mandato-meta">
+                                        <span>Setor: Tecnologia</span>
+                                        <span>Porte: R$ 50-100M</span>
+                                        <span>Buyers: 38</span>
+                                    </div>
+                                </div>
+                                <div class="mandato-actions">
+                                    <span class="badge badge-warning">Em Análise</span>
+                                </div>
+                            </div>
+                            <div class="mandato-card">
+                                <div class="mandato-info">
+                                    <h4>Rede de Clínicas Médicas</h4>
+                                    <div class="mandato-meta">
+                                        <span>Setor: Saúde</span>
+                                        <span>Porte: R$ 200-500M</span>
+                                        <span>Buyers: 56</span>
+                                    </div>
+                                </div>
+                                <div class="mandato-actions">
+                                    <span class="badge badge-success">Ativo</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Atividades Recentes</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-success-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Novo buyer qualificado</strong> — Private Equity Fund adicionado à lista</p>
+                                        <small>há 2 horas • Mandato: Software de Gestão Logística</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-info-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Reunião agendada</strong> — Com Strategic Corp para próxima terça</p>
+                                        <small>há 4 horas • Mandato: Indústria de Componentes Automotivos</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--gold-primary);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Novo mandato criado</strong> — Rede de Clínicas Médicas</p>
+                                        <small>há 6 horas • 56 buyers identificados</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-warning-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>Exportação realizada</strong> — Lista de buyers em CSV</p>
+                                        <small>há 8 horas • Mandato: Indústria Química</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA 2: LISTA DE MANDATOS -->
+            <div id="screen-mandatos" class="screen">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Mandatos</h2>
+                        <p>Gerencie todos os seus mandatos ativos</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="navigateTo('novo-mandato')">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Novo Mandato
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div style="display: flex; gap: 16px; align-items: center;">
+                            <input type="text" placeholder="Buscar mandatos..." style="padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--glass-border); border-radius: 8px; width: 320px; color: var(--text-primary);">
+                            <select style="padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-primary);">
+                                <option>Todos os Status</option>
+                                <option>Ativo</option>
+                                <option>Em Análise</option>
+                                <option>Concluído</option>
+                                <option>Arquivado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div id="mandatos-list-container">
+                            <!-- Preenchido via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA 3: NOVO MANDATO -->
+            <div id="screen-novo-mandato" class="screen">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Novo Mandato</h2>
+                        <p>Cadastre um novo mandato para gerar a buyer list</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="form-steps">
+                            <div class="step active" data-step="1">
+                                <div class="step-number">1</div>
+                                <span class="step-label">Informações Básicas</span>
+                            </div>
+                            <div class="step" data-step="2">
+                                <div class="step-number">2</div>
+                                <span class="step-label">Segmentação</span>
+                            </div>
+                            <div class="step" data-step="3">
+                                <div class="step-number">3</div>
+                                <span class="step-label">Tese Estratégica</span>
+                            </div>
+                            <div class="step" data-step="4">
+                                <div class="step-number">4</div>
+                                <span class="step-label">Revisão</span>
+                            </div>
+                        </div>
+
+                        <form id="form-mandato">
+                            <!-- Etapa 1: Informações Básicas -->
+                            <div id="step-1" class="form-step-content">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Nome da Empresa / Ativo *</label>
+                                        <input type="text" id="mandato-nome" placeholder="Ex: Indústria de Componentes Automotivos Ltda" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Setor de Atuação *</label>
+                                        <select id="mandato-setor" required>
+                                            <option value="">Selecione o setor</option>
+                                            <option value="automotivo">Automotivo</option>
+                                            <option value="tecnologia">Tecnologia / Software</option>
+                                            <option value="saude">Saúde / Life Sciences</option>
+                                            <option value="industrial">Industrial / Manufatura</option>
+                                            <option value="varejo">Varejo / Consumo</option>
+                                            <option value="energia">Energia / Utilities</option>
+                                            <option value="financeiro">Serviços Financeiros</option>
+                                            <option value="alimentos">Alimentos e Bebidas</option>
+                                            <option value="quimica">Química / Petroquímica</option>
+                                            <option value="construcao">Construção / Engenharia</option>
+                                            <option value="logistica">Logística / Transporte</option>
+                                            <option value="educacao">Educação</option>
+                                            <option value="agro">Agronegócio</option>
+                                            <option value="outros">Outros</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Faixa de Faturamento (R$) *</label>
+                                        <select id="mandato-porte" required>
+                                            <option value="">Selecione o porte</option>
+                                            <option value="10-50">R$ 10M — 50M</option>
+                                            <option value="50-100">R$ 50M — 100M</option>
+                                            <option value="100-300">R$ 100M — 300M</option>
+                                            <option value="300-500">R$ 300M — 500M</option>
+                                            <option value="500-1000">R$ 500M — 1B</option>
+                                            <option value="1000+">Acima de R$ 1B</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>EBITDA Aproximado (R$)</label>
+                                        <select id="mandato-ebitda">
+                                            <option value="">Selecione a faixa</option>
+                                            <option value="0-5">R$ 0 — 5M</option>
+                                            <option value="5-15">R$ 5M — 15M</option>
+                                            <option value="15-50">R$ 15M — 50M</option>
+                                            <option value="50-100">R$ 50M — 100M</option>
+                                            <option value="100+">Acima de R$ 100M</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Descrição do Negócio</label>
+                                    <textarea id="mandato-descricao" placeholder="Descreva brevemente o negócio, principais produtos/serviços, diferenciais competitivos..."></textarea>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Localização Principal</label>
+                                        <select id="mandato-regiao">
+                                            <option value="">Selecione a região</option>
+                                            <option value="sudeste">Sudeste (SP, RJ, MG, ES)</option>
+                                            <option value="sul">Sul (RS, SC, PR)</option>
+                                            <option value="nordeste">Nordeste</option>
+                                            <option value="centro-oeste">Centro-Oeste</option>
+                                            <option value="norte">Norte</option>
+                                            <option value="multi">Multi-regional</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ano de Fundação</label>
+                                        <input type="number" id="mandato-fundacao" placeholder="Ex: 1998" min="1900" max="2026">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Etapa 2: Segmentação -->
+                            <div id="step-2" class="form-step-content hidden">
+                                <div class="form-group">
+                                    <label>Perfil de Buyer Desejado *</label>
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="estategico" checked>
+                                            <span>Estratégico (Industrial)</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="private-equity" checked>
+                                            <span>Private Equity / Venture Capital</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="family-office">
+                                            <span>Family Office</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="infra-fund">
+                                            <span>Infraestrutura / Infrastructure Fund</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="distressed">
+                                            <span>Distressed / Special Situations</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="perfil-buyer" value="cross-border">
+                                            <span>Cross-border (Internacional)</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Geografia dos Buyers (prioridade)</label>
+                                        <select id="mandato-geografia">
+                                            <option value="brasil">Brasil (principalmente)</option>
+                                            <option value="latam">América Latina</option>
+                                            <option value="eua">Estados Unidos</option>
+                                            <option value="europa">Europa</option>
+                                            <option value="asia">Ásia</option>
+                                            <option value="global">Global</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Ticket de Investimento Esperado</label>
+                                        <select id="mandato-ticket">
+                                            <option value="">Selecione a faixa</option>
+                                            <option value="10-50">R$ 10M — 50M</option>
+                                            <option value="50-200">R$ 50M — 200M</option>
+                                            <option value="200-500">R$ 200M — 500M</option>
+                                            <option value="500+">Acima de R$ 500M</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Etapa 3: Tese Estratégica -->
+                            <div id="step-3" class="form-step-content hidden">
+                                <div class="form-group">
+                                    <label>Tese de Investimento / Racional Estratégico *</label>
+                                    <textarea id="mandato-tese" placeholder="Descreva a tese de investimento: por que este ativo é atrativo? Qual o story de crescimento? Existem barreiras à entrada? Há sinergias específicas com potenciais buyers?"></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Drivers de Valor (selecione os principais)</label>
+                                    <div class="checkbox-group">
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="sinergia-receita">
+                                            <span>Sinergia de Receita (cross-sell, up-sell)</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="sinergia-custo">
+                                            <span>Sinergia de Custo (eficiência operacional)</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="expansao-geografica">
+                                            <span>Expansão Geográfica</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="diversificacao">
+                                            <span>Diversificação de Produtos/Serviços</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="tecnologia">
+                                            <span>Acesso a Tecnologia/IP</span>
+                                        </label>
+                                        <label class="checkbox-item">
+                                            <input type="checkbox" name="drivers" value="market-share">
+                                            <span>Ganho de Market Share</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Restrições ou Condições Especiais</label>
+                                        <textarea id="mandato-restricoes" placeholder="Há alguma restrição específica? Ex: necessidade de manter sede em determinada região, manutenção de marca, compromissos com fornecedores..." style="min-height: 80px;"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Timeline Esperada</label>
+                                        <select id="mandato-timeline">
+                                            <option value="">Selecione</option>
+                                            <option value="imediato">Imediato (0-3 meses)</option>
+                                            <option value="curto">Curto prazo (3-6 meses)</option>
+                                            <option value="medio">Médio prazo (6-12 meses)</option>
+                                            <option value="longo">Longo prazo (12+ meses)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Etapa 4: Revisão -->
+                            <div id="step-4" class="form-step-content hidden">
+                                <div style="background: var(--bg-tertiary); padding: 28px; border-radius: 12px; margin-bottom: 28px; border: 1px solid var(--glass-border);">
+                                    <h4 style="margin-bottom: 20px; color: var(--gold-primary); font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px;">Resumo do Mandato</h4>
+                                    <div class="info-grid">
+                                        <div class="info-item">
+                                            <label>Nome da Empresa</label>
+                                            <span id="review-nome">—</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>Setor</label>
+                                            <span id="review-setor">—</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>Porte</label>
+                                            <span id="review-porte">—</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>EBITDA</label>
+                                            <span id="review-ebitda">—</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>Geografia Prioritária</label>
+                                            <span id="review-geografia">—</span>
+                                        </div>
+                                        <div class="info-item">
+                                            <label>Timeline</label>
+                                            <span id="review-timeline">—</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Perfis de Buyer Selecionados</label>
+                                    <div id="review-perfis" class="segment-tags" style="margin-top: 12px;">
+                                        <!-- Preenchido via JS -->
+                                    </div>
+                                </div>
+
+                                <div class="ai-rationale">
+                                    <h5>
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                        Preview da Análise de IA
+                                    </h5>
+                                    <p id="preview-ia-texto">Com base nos dados informados, nosso algoritmo irá buscar buyers estratégicos no setor <strong id="preview-setor">—</strong> com foco em <strong id="preview-porte">—</strong>, priorizando <strong>Estratégicos do mesmo setor</strong> e <strong>PE funds com thesis alinhada</strong>. Estimamos identificar entre <strong>35-60 buyers qualificados</strong> com fit score médio acima de 80%.</p>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--glass-border);">
+                                <button type="button" class="btn btn-outline" id="btn-prev" onclick="prevStep()" disabled>
+                                    Anterior
+                                </button>
+                                <button type="button" class="btn btn-primary" id="btn-next" onclick="nextStep()">
+                                    Próximo
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA 4: BUYER LIST -->
+            <div id="screen-buyer-list" class="screen">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Buyer List</h2>
+                        <p id="buyer-list-subtitle">Buyers qualificados com score de fit gerado por IA</p>
+                    </div>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-outline" onclick="showFilters()">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                            Filtros
+                        </button>
+                        <button class="btn btn-primary" onclick="exportCurrentList()">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Exportar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filters-bar" id="filters-panel">
+                    <div class="filter-group">
+                        <label>Tipo de Buyer</label>
+                        <select id="filter-tipo" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="Estratégico">Estratégico</option>
+                            <option value="Private Equity">Private Equity</option>
+                            <option value="Family Office">Family Office</option>
+                            <option value="Infrastructure">Infrastructure</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Score Mínimo</label>
+                        <select id="filter-score" onchange="applyFilters()">
+                            <option value="0">Qualquer</option>
+                            <option value="90">90+ (Excelente)</option>
+                            <option value="80">80+ (Muito Bom)</option>
+                            <option value="70">70+ (Bom)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="filter-status" onchange="applyFilters()">
+                            <option value="">Todos</option>
+                            <option value="Novo">Novo</option>
+                            <option value="Contatado">Contatado</option>
+                            <option value="Em Reunião">Em Reunião</option>
+                            <option value="Em Negociação">Em Negociação</option>
+                            <option value="Fechado">Fechado</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Origem</label>
+                        <select id="filter-origem" onchange="applyFilters()">
+                            <option value="">Todas</option>
+                            <option value="CapitalIQ">CapitalIQ</option>
+                            <option value="Yahoo Finance">Yahoo Finance</option>
+                            <option value="CNPJBiz">CNPJBiz</option>
+                            <option value="Jusbrasil">Jusbrasil</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">Score</th>
+                                        <th>Buyer</th>
+                                        <th>Tipo</th>
+                                        <th>Setor</th>
+                                        <th>Localização</th>
+                                        <th>Status</th>
+                                        <th>Último Contato</th>
+                                        <th style="width: 100px;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="buyers-table-body">
+                                    <!-- Preenchido via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TELA 5: EXPORTAR -->
+            <div id="screen-exportar" class="screen">
+                <div class="page-header">
+                    <div class="page-title">
+                        <h2>Exportar Dados</h2>
+                        <p>Exporte suas listas e relatórios em diferentes formatos</p>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Exportar Lista de Buyers</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Selecionar Mandato</label>
+                                <select id="export-mandato" style="margin-bottom: 24px;">
+                                    <option value="">Todos os mandatos</option>
+                                </select>
+                            </div>
+                            
+                            <div class="export-options">
+                                <div class="export-card" onclick="exportToCSV()">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    <h4>CSV</h4>
+                                    <p>Planilha Excel</p>
+                                </div>
+                                <div class="export-card" onclick="exportToPDF()">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                    <h4>PDF</h4>
+                                    <p>Relatório visual</p>
+                                </div>
+                                <div class="export-card" onclick="exportToJSON()">
+                                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                                    <h4>JSON</h4>
+                                    <p>Dados brutos</p>
+                                </div>
+                            </div>
+
+                            <div class="form-group mt-4">
+                                <label>Campos a incluir</label>
+                                <div class="checkbox-group" style="margin-top: 12px;">
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" checked disabled>
+                                        <span>Nome do Buyer</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" checked>
+                                        <span>Score de Fit</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" checked>
+                                        <span>Racional da IA</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox" checked>
+                                        <span>Dados Societários</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox">
+                                        <span>Contatos</span>
+                                    </label>
+                                    <label class="checkbox-item">
+                                        <input type="checkbox">
+                                        <span>Histórico de Interações</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Histórico de Exportações</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-success-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>buyers_software_logistica.csv</strong></p>
+                                        <small>Exportado em 13/05/2026 • 38 buyers • 156 KB</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-danger-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>relatorio_completo_automotivo.pdf</strong></p>
+                                        <small>Exportado em 12/05/2026 • 42 buyers • 2.4 MB</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-info-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>all_buyers_data.json</strong></p>
+                                        <small>Exportado em 10/05/2026 • 487 buyers • 1.8 MB</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon" style="color: var(--accent-success-text);">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p><strong>buyers_saude_clinicas.csv</strong></p>
+                                        <small>Exportado em 08/05/2026 • 56 buyers • 210 KB</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal de Detalhes do Buyer -->
+    <div class="modal-overlay" id="buyer-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="company-header">
+                    <div class="company-logo" id="modal-logo">SC</div>
+                    <div class="company-info">
+                        <h3 id="modal-nome">Strategic Corp</h3>
+                        <div class="company-meta">
+                            <span id="modal-tipo">Estratégico</span>
+                            <span id="modal-setor">Tecnologia</span>
+                            <span id="modal-local">São Paulo, Brasil</span>
+                        </div>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <div class="tab active" onclick="switchTab(this, 'tab-overview')">Overview</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-crm')">CRM & Interações</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-data')">Dados Societários</div>
+                    <div class="tab" onclick="switchTab(this, 'tab-ia')">Análise IA</div>
+                </div>
+
+                <!-- Tab Overview -->
+                <div id="tab-overview" class="tab-content active">
+                    <div class="grid-2">
+                        <div>
+                            <h4 style="margin-bottom: 16px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-primary);">Score de Fit</h4>
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <span class="score-badge score-high" id="modal-score">94</span>
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Fit Estratégico</span>
+                                        <span style="font-size: 0.85rem; font-weight: 500; color: var(--accent-success-text);">98%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 98%;"></div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-top: 10px; margin-bottom: 6px;">
+                                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Capacidade Financeira</span>
+                                        <span style="font-size: 0.85rem; font-weight: 500; color: var(--accent-success-text);">92%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 92%;"></div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; margin-top: 10px; margin-bottom: 6px;">
+                                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Histórico de Aquisições</span>
+                                        <span style="font-size: 0.85rem; font-weight: 500; color: var(--accent-success-text);">89%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 89%;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 style="margin-bottom: 16px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-primary);">Dados Financeiros</h4>
+                            <div class="info-grid">
+                                <div class="info-item">
+                                    <label>Receita (est.)</label>
+                                    <span id="modal-receita">R$ 2.5B</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>EBITDA Margin</label>
+                                    <span id="modal-margin">18%</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Funcionários</label>
+                                    <span id="modal-funcionarios">12.000</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Aquisições (5a)</label>
+                                    <span id="modal-aquisicoes">8</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-rationale" style="margin-top: 32px;">
+                        <h5>
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            Racional da IA para o Fit Score
+                        </h5>
+                        <p id="modal-racional">A Strategic Corp apresenta fit excepcional (94%) devido à sua estratégia declarada de expansão via aquisições no setor de tecnologia logística. Nos últimos 3 anos, realizou 4 aquisições similares, demonstrando padrão de comportamento consistente. Sua capacidade financeira é compatível com o ticket do deal, e há sinergias operacionais claras de integração de tecnologia.</p>
+                    </div>
+                </div>
+
+                <!-- Tab CRM -->
+                <div id="tab-crm" class="tab-content hidden">
+                    <div class="form-group">
+                        <label>Status Atual</label>
+                        <div class="status-selector" style="margin-top: 12px;">
+                            <span class="status-option" data-status="Novo">Novo</span>
+                            <span class="status-option" data-status="Contatado">Contatado</span>
+                            <span class="status-option" data-status="Em Reunião">Em Reunião</span>
+                            <span class="status-option" data-status="Em Negociação">Em Negociação</span>
+                            <span class="status-option" data-status="Fechado">Fechado</span>
+                            <span class="status-option" data-status="Descartado">Descartado</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Adicionar Interação</label>
+                        <div style="display: flex; gap: 12px; margin-top: 8px;">
+                            <select id="crm-tipo" style="width: 180px; padding: 12px;">
+                                <option>Email</option>
+                                <option>Ligação</option>
+                                <option>Reunião</option>
+                                <option>NDA Assinado</option>
+                                <option>Teaser Enviado</option>
+                                <option>IM Recebido</option>
+                                <option>Oferta Não-Vinculante</option>
+                                <option>Due Diligence</option>
+                            </select>
+                            <input type="text" id="crm-descricao" placeholder="Descrição da interação..." style="flex: 1; padding: 12px;">
+                            <button class="btn btn-primary" onclick="addInteraction()">Adicionar</button>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 32px 0 20px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-primary);">Histórico de Interações</h4>
+                    <div class="timeline" id="crm-timeline">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Tab Dados Societários -->
+                <div id="tab-data" class="tab-content hidden">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>CNPJ</label>
+                            <span id="modal-cnpj">12.345.678/0001-90</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Razão Social</label>
+                            <span id="modal-razao">Strategic Corp Participações S.A.</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Data de Constituição</label>
+                            <span id="modal-constituicao">15/03/1998</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Situação Cadastral</label>
+                            <span style="color: var(--accent-success-text);">Ativa</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Capital Social</label>
+                            <span id="modal-capital">R$ 150.000.000,00</span>
+                        </div>
+                        <div class="info-item">
+                            <label>Natureza Jurídica</label>
+                            <span>Sociedade Anônima Fechada</span>
+                        </div>
+                    </div>
+
+                    <h4 style="margin: 32px 0 20px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-primary);">Sócios e Administradores</h4>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Cargo/Qualificação</th>
+                                    <th>Entrada</th>
+                                    <th>Participação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="socios-table">
+                                <!-- Preenchido via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p style="margin-top: 24px; font-size: 0.8rem; color: var(--text-muted); font-style: italic;">
+                        <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="display: inline; vertical-align: middle; margin-right: 4px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Dados enriquecidos via API Jusbrasil • Última atualização: 13/05/2026
+                    </p>
+                </div>
+
+                <!-- Tab Análise IA -->
+                <div id="tab-ia" class="tab-content hidden">
+                    <div class="ai-rationale">
+                        <h5>
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                            Análise de Fit Estratégico
+                        </h5>
+                        <p id="ia-analise-fitness">Baseado em análise de 23 variáveis estratégicas, este buyer apresenta alinhamento superior ao perfil ideal do mandato. Principais fatores: (1) presença complementar na cadeia de valor, (2) histórico de integração bem-sucedida de ativos similares, (3) capacidade de escalação operacional.</p>
+                    </div>
+
+                    <div style="margin-top: 32px;">
+                        <h4 style="margin-bottom: 20px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gold-primary);">Variáveis de Scoring</h4>
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 0.9rem; color: var(--text-primary);">Aderência Setorial</span>
+                                    <span style="font-size: 0.9rem; font-weight: 500; color: var(--gold-primary);">95/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 0.9rem; color: var(--text-primary);">Compatibilidade de Porte</span>
+                                    <span style="font-size: 0.9rem; font-weight: 500; color: var(--gold-primary);">88/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 88%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 0.9rem; color: var(--text-primary);">Histórico de M&A</span>
+                                    <span style="font-size: 0.9rem; font-weight: 500; color: var(--gold-primary);">92/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 92%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 0.9rem; color: var(--text-primary);">Posição Financeira</span>
+                                    <span style="font-size: 0.9rem; font-weight: 500; color: var(--gold-primary);">90/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 90%;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 0.9rem; color: var(--text-primary);">Sinergias Potenciais</span>
+                                    <span style="font-size: 0.9rem; font-weight: 500; color: var(--gold-primary);">97/100</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 97%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-rationale" style="margin-top: 32px; border-left-color: var(--accent-info-text);">
+                        <h5 style="color: var(--accent-info-text);">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            Recomendação de Abordagem
+                        </h5>
+                        <p id="ia-recomendacao">Abordagem recomendada via C-Level (CEO/CFO) direto, dado o porte do buyer. Enfatizar sinergias tecnológicas e possibilidade de consolidação de market share. Timing favorável: buyer acabou de anunciar em earning call interesse em expandir portfólio logístico.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal()">Fechar</button>
+                <button class="btn btn-secondary" onclick="editBuyer()">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Editar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading">
+        <div class="spinner"></div>
+        <p class="loading-text">Analisando mandato e buscando buyers...</p>
+        <p class="loading-subtext">Consultando CapitalIQ, Yahoo Finance, CNPJBiz e Jusbrasil</p>
+    </div>
+
+    <script>
+        // ==================== DADOS MOCKADOS ====================
+        const mockMandatos = [
+            {
+                id: 1,
+                nome: "Indústria de Componentes Automotivos Ltda",
+                setor: "automotivo",
+                setorLabel: "Automotivo",
+                porte: "100-300",
+                porteLabel: "R$ 100M — 300M",
+                ebitda: "15-50",
+                ebitdaLabel: "R$ 15M — 50M",
+                status: "Ativo",
+                buyersCount: 42,
+                createdAt: "2026-05-10"
+            },
+            {
+                id: 2,
+                nome: "Software de Gestão Logística S.A.",
+                setor: "tecnologia",
+                setorLabel: "Tecnologia",
+                porte: "50-100",
+                porteLabel: "R$ 50M — 100M",
+                ebitda: "5-15",
+                ebitdaLabel: "R$ 5M — 15M",
+                status: "Em Análise",
+                buyersCount: 38,
+                createdAt: "2026-05-12"
+            },
+            {
+                id: 3,
+                nome: "Rede de Clínicas Médicas Premium",
+                setor: "saude",
+                setorLabel: "Saúde",
+                porte: "200-500",
+                porteLabel: "R$ 200M — 500M",
+                ebitda: "50-100",
+                ebitdaLabel: "R$ 50M — 100M",
+                status: "Ativo",
+                buyersCount: 56,
+                createdAt: "2026-05-13"
+            },
+            {
+                id: 4,
+                nome: "Indústria Química Brasileira S.A.",
+                setor: "quimica",
+                setorLabel: "Química",
+                porte: "300-500",
+                porteLabel: "R$ 300M — 500M",
+                ebitda: "50-100",
+                ebitdaLabel: "R$ 50M — 100M",
+                status: "Concluído",
+                buyersCount: 34,
+                createdAt: "2026-04-15"
+            },
+            {
+                id: 5,
+                nome: "Rede de Padarias e Confeitaria",
+                setor: "alimentos",
+                setorLabel: "Alimentos",
+                porte: "50-100",
+                porteLabel: "R$ 50M — 100M",
+                ebitda: "5-15",
+                ebitdaLabel: "R$ 5M — 15M",
+                status: "Arquivado",
+                buyersCount: 28,
+                createdAt: "2026-03-20"
+            }
+        ];
+
+        const mockBuyers = [
+            {
+                id: 1,
+                nome: "Strategic Corp",
+                tipo: "Estratégico",
+                setor: "Tecnologia",
+                local: "São Paulo, Brasil",
+                score: 94,
+                status: "Em Reunião",
+                ultimoContato: "2026-05-12",
+                origem: "CapitalIQ",
+                receita: "R$ 2.5B",
+                margin: "18%",
+                funcionarios: "12.000",
+                aquisicoes: 8,
+                cnpj: "12.345.678/0001-90",
+                razao: "Strategic Corp Participações S.A.",
+                constituicao: "15/03/1998",
+                capital: "R$ 150.000.000,00",
+                racional: "A Strategic Corp apresenta fit excepcional (94%) devido à sua estratégia declarada de expansão via aquisições no setor de tecnologia logística. Nos últimos 3 anos, realizou 4 aquisições similares, demonstrando padrão de comportamento consistente.",
+                interacoes: [
+                    { data: "2026-05-12", tipo: "Reunião", descricao: "Primeira reunião com CEO — interesse confirmado", autor: "João Daniel" },
+                    { data: "2026-05-10", tipo: "Teaser Enviado", descricao: "Teaser enviado por email", autor: "Sistema" },
+                    { data: "2026-05-08", tipo: "Email", descricao: "Abordagem inicial respondida positivamente", autor: "João Daniel" }
+                ],
+                socios: [
+                    { nome: "Carlos Eduardo Silva", cargo: "Presidente", entrada: "1998", participacao: "23%" },
+                    { nome: "Mariana Oliveira", cargo: "CEO", entrada: "2015", participacao: "8%" },
+                    { nome: "Fundação Strategic", cargo: "Acionista", entrada: "1998", participacao: "15%" }
+                ]
+            },
+            {
+                id: 2,
+                nome: "Private Equity Fund IV",
+                tipo: "Private Equity",
+                setor: "Diversificado",
+                local: "Rio de Janeiro, Brasil",
+                score: 91,
+                status: "Em Negociação",
+                ultimoContato: "2026-05-11",
+                origem: "CapitalIQ",
+                receita: "N/A",
+                margin: "N/A",
+                funcionarios: "45",
+                aquisicoes: 12,
+                cnpj: "23.456.789/0001-01",
+                razao: "PE Fund Brasil Gestão de Investimentos Ltda.",
+                constituicao: "10/08/2010",
+                capital: "R$ 50.000.000,00",
+                racional: "PE Fund com thesis consolidada em tecnologia B2B. Fundo de R$ 800M com 40% alocado em logística e supply chain. Busca minoritários com opção de controle em 3-5 anos.",
+                interacoes: [
+                    { data: "2026-05-11", tipo: "Oferta Não-Vinculante", descricao: "ONV recebida — valor dentro da faixa esperada", autor: "Mariana Santos" },
+                    { data: "2026-05-05", tipo: "Due Diligence", descricao: "DD preliminar iniciado", autor: "João Daniel" },
+                    { data: "2026-04-28", tipo: "Reunião", descricao: "Reunião com partners — alinhamento estratégico", autor: "João Daniel" }
+                ],
+                socios: [
+                    { nome: "Roberto Campos", cargo: "Managing Partner", entrada: "2010", participacao: "30%" },
+                    { nome: "Ana Beatriz Lima", cargo: "Partner", entrada: "2015", participacao: "15%" }
+                ]
+            },
+            {
+                id: 3,
+                nome: "Global Logistics Inc.",
+                tipo: "Estratégico",
+                setor: "Logística",
+                local: "Amsterdã, Holanda",
+                score: 88,
+                status: "Contatado",
+                ultimoContato: "2026-05-09",
+                origem: "Yahoo Finance",
+                receita: "€ 4.2B",
+                margin: "12%",
+                funcionarios: "35.000",
+                aquisicoes: 15,
+                cnpj: "N/A",
+                razao: "Global Logistics International B.V.",
+                constituicao: "22/06/1985",
+                capital: "€ 500.000.000",
+                racional: "Líder europeu em logística com interesse consolidado na expansão para América Latina. Recentemente abriu escritório em São Paulo e busca aquisição 'plug and play' para acelerar entrada no mercado brasileiro.",
+                interacoes: [
+                    { data: "2026-05-09", tipo: "NDA Assinado", descricao: "NDA bilateral assinado", autor: "Sistema" },
+                    { data: "2026-05-01", tipo: "Email", descricao: "Contato inicial via LinkedIn respondido pelo Head de M&A Europa", autor: "João Daniel" }
+                ],
+                socios: [
+                    { nome: "Jan van der Berg", cargo: "CEO Global", entrada: "2015", participacao: "N/A" },
+                    { nome: "Pedro Henrique Costa", cargo: "Country Manager Brasil", entrada: "2024", participacao: "N/A" }
+                ]
+            },
+            {
+                id: 4,
+                nome: "Family Office Reis",
+                tipo: "Family Office",
+                setor: "Diversificado",
+                local: "São Paulo, Brasil",
+                score: 76,
+                status: "Novo",
+                ultimoContato: "—",
+                origem: "CNPJBiz",
+                receita: "N/A",
+                margin: "N/A",
+                funcionarios: "12",
+                aquisicoes: 3,
+                cnpj: "34.567.890/0001-12",
+                razao: "Reis Family Office Administração de Bens Ltda.",
+                constituicao: "05/02/2008",
+                capital: "R$ 25.000.000,00",
+                racional: "Family Office de segunda geração com interesse crescente em tecnologia. Portfólio inclui 2 empresas de software. Prefere minoritários e valores de governança corporativa bem definidos.",
+                interacoes: [],
+                socios: [
+                    { nome: "Antônio Reis Neto", cargo: "Presidente", entrada: "2008", participacao: "100%" }
+                ]
+            },
+            {
+                id: 5,
+                nome: "InfraCapital Fund",
+                tipo: "Infrastructure",
+                setor: "Infraestrutura",
+                local: "São Paulo, Brasil",
+                score: 72,
+                status: "Novo",
+                ultimoContato: "—",
+                origem: "CapitalIQ",
+                receita: "N/A",
+                margin: "N/A",
+                funcionarios: "28",
+                aquisicoes: 6,
+                cnpj: "45.678.901/0001-23",
+                razao: "InfraCapital Gestão de Investimentos S.A.",
+                constituicao: "18/09/2012",
+                capital: "R$ 100.000.000,00",
+                racional: "Fundo de infraestrutura com foco em ativos logísticos e modais. Interesse específico em tecnologia habilitadora para cadeia de suprimentos. Ticket típico R$ 100-300M.",
+                interacoes: [],
+                socios: [
+                    { nome: "Fernando Machado", cargo: "CEO", entrada: "2012", participacao: "20%" },
+                    { nome: "GIC Partners", cargo: "LP Principal", entrada: "2015", participacao: "60%" }
+                ]
+            },
+            {
+                id: 6,
+                nome: "TechGrowth Ventures",
+                tipo: "Private Equity",
+                setor: "Tecnologia",
+                local: "São Francisco, EUA",
+                score: 85,
+                status: "Contatado",
+                ultimoContato: "2026-05-10",
+                origem: "CapitalIQ",
+                receita: "N/A",
+                margin: "N/A",
+                funcionarios: "32",
+                aquisicoes: 8,
+                cnpj: "N/A",
+                razao: "TechGrowth Ventures LLC",
+                constituicao: "15/01/2015",
+                capital: "US$ 10M",
+                racional: "PE focado em tecnologia B2B com interesse em mercados emergentes. Fundo de US$ 350M, já realizou 2 investimentos no Brasil. Busca majoritários com governance upgrade.",
+                interacoes: [
+                    { data: "2026-05-10", tipo: "Ligação", descricao: "Call com Partners — interesse inicial confirmado", autor: "João Daniel" }
+                ],
+                socios: [
+                    { nome: "Michael Chen", cargo: "Managing Partner", entrada: "2015", participacao: "25%" },
+                    { nome: "Sarah Williams", cargo: "Partner", entrada: "2018", participacao: "15%" }
+                ]
+            },
+            {
+                id: 7,
+                nome: "Mega Retail Group",
+                tipo: "Estratégico",
+                setor: "Varejo",
+                local: "Barueri, Brasil",
+                score: 82,
+                status: "Em Reunião",
+                ultimoContato: "2026-05-13",
+                origem: "CNPJBiz",
+                receita: "R$ 18B",
+                margin: "8%",
+                funcionarios: "45.000",
+                aquisicoes: 22,
+                cnpj: "56.789.012/0001-34",
+                razao: "Mega Retail Group S.A.",
+                constituicao: "20/11/1975",
+                capital: "R$ 2.000.000.000,00",
+                racional: "Maior varejista do Brasil com necessidade crítica de modernização da cadeia logística. Histórico de aquisições de tecnologia para uso próprio com eventual spin-off.",
+                interacoes: [
+                    { data: "2026-05-13", tipo: "Reunião", descricao: "Reunião com Diretor de Supply Chain", autor: "João Daniel" },
+                    { data: "2026-05-05", tipo: "Teaser Enviado", descricao: "Teaser enviado", autor: "Sistema" }
+                ],
+                socios: [
+                    { nome: "José Roberto Thompson", cargo: "Presidente", entrada: "1995", participacao: "12%" },
+                    { nome: "Thompson Family Holdings", cargo: "Controlador", entrada: "1975", participacao: "45%" }
+                ]
+            },
+            {
+                id: 8,
+                nome: "Family Office Andrade",
+                tipo: "Family Office",
+                setor: "Diversificado",
+                local: "Curitiba, Brasil",
+                score: 68,
+                status: "Novo",
+                ultimoContato: "—",
+                origem: "Jusbrasil",
+                receita: "N/A",
+                margin: "N/A",
+                funcionarios: "8",
+                aquisicoes: 2,
+                cnpj: "67.890.123/0001-45",
+                razao: "Andrade Family Office Ltda.",
+                constituicao: "12/07/2010",
+                capital: "R$ 15.000.000,00",
+                racional: "FO tradicional do Paraná com interesse recente em tecnologia. Portfólio concentrado em indústria e agronegócio. Prefere aquisições de 100% com gestão mantida.",
+                interacoes: [],
+                socios: [
+                    { nome: "Eduardo Andrade", cargo: "Presidente", entrada: "2010", participacao: "100%" }
+                ]
+            }
+        ];
+
+        // ==================== ESTADO DA APLICAÇÃO ====================
+        let currentScreen = 'dashboard';
+        let currentStep = 1;
+        let currentBuyer = null;
+        let filteredBuyers = [...mockBuyers];
+        let currentMandato = mockMandatos[1]; // Mandato de exemplo (Software de Gestão Logística)
+
+        // ==================== NAVEGAÇÃO ====================
+        function navigateTo(screen) {
+            // Atualizar nav ativo
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.screen === screen) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Esconder todas as telas
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+
+            // Mostrar tela selecionada
+            document.getElementById(`screen-${screen}`).classList.add('active');
+            currentScreen = screen;
+
+            // Ações específicas por tela
+            if (screen === 'mandatos') {
+                renderMandatosList();
+            } else if (screen === 'buyer-list') {
+                updateBuyerListSubtitle();
+                renderBuyersTable();
+            } else if (screen === 'exportar') {
+                populateExportMandatos();
+            }
+        }
+
+        // ==================== FORMULÁRIO DE MANDATO (STEPPER) ====================
+        function nextStep() {
+            if (currentStep < 4) {
+                // Validar step atual
+                if (!validateStep(currentStep)) {
+                    alert('Por favor, preencha todos os campos obrigatórios.');
+                    return;
+                }
+
+                // Esconder step atual
+                document.getElementById(`step-${currentStep}`).classList.add('hidden');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('completed');
+
+                currentStep++;
+
+                // Mostrar próximo step
+                document.getElementById(`step-${currentStep}`).classList.remove('hidden');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+
+                // Atualizar botões
+                updateStepButtons();
+
+                // Se chegou na revisão, preencher dados
+                if (currentStep === 4) {
+                    fillReviewData();
+                }
+            } else {
+                // Finalizar - mostrar loading e ir para buyer list
+                submitMandato();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step-${currentStep}`).classList.add('hidden');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('active');
+
+                currentStep--;
+
+                document.getElementById(`step-${currentStep}`).classList.remove('hidden');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.remove('completed');
+                document.querySelector(`.step[data-step="${currentStep}"]`).classList.add('active');
+
+                updateStepButtons();
+            }
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                return document.getElementById('mandato-nome').value && 
+                       document.getElementById('mandato-setor').value &&
+                       document.getElementById('mandato-porte').value;
+            }
+            if (step === 2) {
+                return document.querySelectorAll('input[name="perfil-buyer"]:checked').length > 0;
+            }
+            if (step === 3) {
+                return document.getElementById('mandato-tese').value.length > 0;
+            }
+            return true;
+        }
+
+        function updateStepButtons() {
+            const prevBtn = document.getElementById('btn-prev');
+            const nextBtn = document.getElementById('btn-next');
+
+            prevBtn.disabled = currentStep === 1;
+
+            if (currentStep === 4) {
+                nextBtn.innerHTML = `
+                    Gerar Buyer List
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                `;
+            } else {
+                nextBtn.innerHTML = `
+                    Próximo
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                `;
+            }
+        }
+
+        function fillReviewData() {
+            document.getElementById('review-nome').textContent = document.getElementById('mandato-nome').value || '—';
+            
+            const setorSelect = document.getElementById('mandato-setor');
+            document.getElementById('review-setor').textContent = setorSelect.options[setorSelect.selectedIndex].text || '—';
+            
+            const porteSelect = document.getElementById('mandato-porte');
+            document.getElementById('review-porte').textContent = porteSelect.options[porteSelect.selectedIndex].text || '—';
+            
+            const ebitdaSelect = document.getElementById('mandato-ebitda');
+            document.getElementById('review-ebitda').textContent = ebitdaSelect.value ? ebitdaSelect.options[ebitdaSelect.selectedIndex].text : 'Não informado';
+            
+            const geoSelect = document.getElementById('mandato-geografia');
+            document.getElementById('review-geografia').textContent = geoSelect.value ? geoSelect.options[geoSelect.selectedIndex].text : 'Brasil (principalmente)';
+            
+            const timelineSelect = document.getElementById('mandato-timeline');
+            document.getElementById('review-timeline').textContent = timelineSelect.value ? timelineSelect.options[timelineSelect.selectedIndex].text : 'Não definida';
+
+            // Perfis selecionados
+            const perfisContainer = document.getElementById('review-perfis');
+            perfisContainer.innerHTML = '';
+            document.querySelectorAll('input[name="perfil-buyer"]:checked').forEach(cb => {
+                const tag = document.createElement('span');
+                tag.className = 'segment-tag';
+                tag.textContent = cb.nextElementSibling.textContent;
+                perfisContainer.appendChild(tag);
+            });
+
+            // Preview IA
+            document.getElementById('preview-setor').textContent = setorSelect.options[setorSelect.selectedIndex].text || '—';
+            document.getElementById('preview-porte').textContent = porteSelect.options[porteSelect.selectedIndex].text || '—';
+        }
+
+        function submitMandato() {
+            // Mostrar loading
+            document.getElementById('loading').classList.add('active');
+
+            // Simular processamento
+            setTimeout(() => {
+                document.getElementById('loading').classList.remove('active');
+                
+                // Criar novo mandato
+                const novoMandato = {
+                    id: mockMandatos.length + 1,
+                    nome: document.getElementById('mandato-nome').value,
+                    setor: document.getElementById('mandato-setor').value,
+                    setorLabel: document.getElementById('mandato-setor').options[document.getElementById('mandato-setor').selectedIndex].text,
+                    porte: document.getElementById('mandato-porte').value,
+                    porteLabel: document.getElementById('mandato-porte').options[document.getElementById('mandato-porte').selectedIndex].text,
+                    status: 'Ativo',
+                    buyersCount: Math.floor(Math.random() * 30) + 35, // 35-65 buyers
+                    createdAt: new Date().toISOString().split('T')[0]
+                };
+                
+                mockMandatos.unshift(novoMandato);
+                currentMandato = novoMandato;
+                
+                // Resetar formulário
+                document.getElementById('form-mandato').reset();
+                currentStep = 1;
+                document.querySelectorAll('.form-step-content').forEach((el, i) => {
+                    if (i === 0) el.classList.remove('hidden');
+                    else el.classList.add('hidden');
+                });
+                document.querySelectorAll('.step').forEach((el, i) => {
+                    el.classList.remove('active', 'completed');
+                    if (i === 0) el.classList.add('active');
+                });
+                updateStepButtons();
+                
+                // Ir para buyer list
+                navigateTo('buyer-list');
+            }, 2500);
+        }
+
+        // ==================== LISTA DE MANDATOS ====================
+        function renderMandatosList() {
+            const container = document.getElementById('mandatos-list-container');
+            container.innerHTML = mockMandatos.map(m => {
+                const statusClass = m.status === 'Ativo' ? 'badge-success' : 
+                                   m.status === 'Em Análise' ? 'badge-warning' :
+                                   m.status === 'Concluído' ? 'badge-navy' : 'badge-danger';
+                
+                return `
+                    <div class="mandato-card">
+                        <div class="mandato-info">
+                            <h4>${m.nome}</h4>
+                            <div class="mandato-meta">
+                                <span>Setor: ${m.setorLabel}</span>
+                                <span>Porte: ${m.porteLabel}</span>
+                                <span>Buyers: ${m.buyersCount}</span>
+                            </div>
+                        </div>
+                        <div class="mandato-actions">
+                            <span class="badge ${statusClass}">${m.status}</span>
+                            <button class="btn btn-primary btn-sm" onclick="viewMandato(${m.id})">Ver Buyers</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function viewMandato(id) {
+            currentMandato = mockMandatos.find(m => m.id === id);
+            navigateTo('buyer-list');
+        }
+
+        // ==================== BUYER LIST ====================
+        function updateBuyerListSubtitle() {
+            const subtitle = document.getElementById('buyer-list-subtitle');
+            if (currentMandato) {
+                subtitle.textContent = `Mandato: ${currentMandato.nome} • ${currentMandato.buyersCount || mockBuyers.length} buyers qualificados`;
+            }
+        }
+
+        function renderBuyersTable() {
+            const tbody = document.getElementById('buyers-table-body');
+            tbody.innerHTML = filteredBuyers.map(b => {
+                const scoreClass = b.score >= 90 ? 'score-high' : b.score >= 75 ? 'score-medium' : 'score-low';
+                const statusClass = b.status === 'Novo' ? 'badge-navy' :
+                                   b.status === 'Contatado' ? 'badge-info' :
+                                   b.status === 'Em Reunião' ? 'badge-warning' :
+                                   b.status === 'Em Negociação' ? 'badge-gold' :
+                                   b.status === 'Fechado' ? 'badge-success' : 'badge-danger';
+                
+                return `
+                    <tr>
+                        <td><span class="score-badge ${scoreClass}">${b.score}</span></td>
+                        <td>
+                            <strong style="color: var(--text-primary);">${b.nome}</strong>
+                            <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">${b.origem}</div>
+                        </td>
+                        <td><span class="badge badge-gold">${b.tipo}</span></td>
+                        <td>${b.setor}</td>
+                        <td>${b.local}</td>
+                        <td><span class="badge ${statusClass}">${b.status}</span></td>
+                        <td>${b.ultimoContato !== '—' ? formatDate(b.ultimoContato) : '—'}</td>
+                        <td>
+                            <button class="btn btn-outline btn-sm" onclick="viewBuyer(${b.id})">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function applyFilters() {
+            const tipo = document.getElementById('filter-tipo').value;
+            const score = parseInt(document.getElementById('filter-score').value);
+            const status = document.getElementById('filter-status').value;
+            const origem = document.getElementById('filter-origem').value;
+
+            filteredBuyers = mockBuyers.filter(b => {
+                return (!tipo || b.tipo === tipo) &&
+                       (b.score >= score) &&
+                       (!status || b.status === status) &&
+                       (!origem || b.origem === origem);
+            });
+
+            renderBuyersTable();
+        }
+
+        function showFilters() {
+            const panel = document.getElementById('filters-panel');
+            panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // ==================== MODAL BUYER ====================
+        function viewBuyer(id) {
+            currentBuyer = mockBuyers.find(b => b.id === id);
+            if (!currentBuyer) return;
+
+            // Preencher dados
+            document.getElementById('modal-logo').textContent = currentBuyer.nome.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('modal-nome').textContent = currentBuyer.nome;
+            document.getElementById('modal-tipo').textContent = currentBuyer.tipo;
+            document.getElementById('modal-setor').textContent = currentBuyer.setor;
+            document.getElementById('modal-local').textContent = currentBuyer.local;
+            
+            const scoreEl = document.getElementById('modal-score');
+            scoreEl.textContent = currentBuyer.score;
+            scoreEl.className = `score-badge ${currentBuyer.score >= 90 ? 'score-high' : currentBuyer.score >= 75 ? 'score-medium' : 'score-low'}`;
+            
+            document.getElementById('modal-receita').textContent = currentBuyer.receita;
+            document.getElementById('modal-margin').textContent = currentBuyer.margin;
+            document.getElementById('modal-funcionarios').textContent = currentBuyer.funcionarios;
+            document.getElementById('modal-aquisicoes').textContent = currentBuyer.aquisicoes;
+            document.getElementById('modal-racional').textContent = currentBuyer.racional;
+            
+            document.getElementById('modal-cnpj').textContent = currentBuyer.cnpj;
+            document.getElementById('modal-razao').textContent = currentBuyer.razao;
+            document.getElementById('modal-constituicao').textContent = currentBuyer.constituicao;
+            document.getElementById('modal-capital').textContent = currentBuyer.capital;
+
+            // Status selector
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.dataset.status === currentBuyer.status) {
+                    opt.classList.add('active');
+                }
+            });
+
+            // Timeline
+            renderTimeline();
+
+            // Sócios
+            const sociosTable = document.getElementById('socios-table');
+            sociosTable.innerHTML = currentBuyer.socios.map(s => `
+                <tr>
+                    <td><strong style="color: var(--text-primary);">${s.nome}</strong></td>
+                    <td>${s.cargo}</td>
+                    <td>${s.entrada}</td>
+                    <td>${s.participacao}</td>
+                </tr>
+            `).join('');
+
+            // Reset tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.querySelector('.tab').classList.add('active');
+            document.getElementById('tab-overview').classList.remove('hidden');
+
+            // Mostrar modal
+            document.getElementById('buyer-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('buyer-modal').classList.remove('active');
+            currentBuyer = null;
+        }
+
+        function switchTab(tabEl, tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tabEl.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+        }
+
+        function renderTimeline() {
+            const timeline = document.getElementById('crm-timeline');
+            if (currentBuyer.interacoes.length === 0) {
+                timeline.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">Nenhuma interação registrada.</p>';
+                return;
+            }
+
+            timeline.innerHTML = currentBuyer.interacoes.map(i => `
+                <div class="timeline-item">
+                    <div class="timeline-date">${formatDate(i.data)} • ${i.tipo}</div>
+                    <div class="timeline-content">${i.descricao}</div>
+                    <div class="timeline-author">por ${i.autor}</div>
+                </div>
+            `).join('');
+        }
+
+        function addInteraction() {
+            if (!currentBuyer) return;
+
+            const tipo = document.getElementById('crm-tipo').value;
+            const descricao = document.getElementById('crm-descricao').value;
+
+            if (!descricao.trim()) {
+                alert('Digite uma descrição para a interação.');
+                return;
+            }
+
+            currentBuyer.interacoes.unshift({
+                data: new Date().toISOString().split('T')[0],
+                tipo: tipo,
+                descricao: descricao,
+                autor: "João Daniel"
+            });
+
+            currentBuyer.ultimoContato = new Date().toISOString().split('T')[0];
+            
+            // Atualizar status se for NDA ou Oferta
+            if (tipo === 'NDA Assinado' && currentBuyer.status === 'Contatado') {
+                currentBuyer.status = 'Em Reunião';
+                updateStatusSelector('Em Reunião');
+            } else if (tipo === 'Oferta Não-Vinculante') {
+                currentBuyer.status = 'Em Negociação';
+                updateStatusSelector('Em Negociação');
+            }
+
+            document.getElementById('crm-descricao').value = '';
+            renderTimeline();
+            renderBuyersTable();
+        }
+
+        function updateStatusSelector(status) {
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.dataset.status === status) {
+                    opt.classList.add('active');
+                }
+            });
+        }
+
+        // Status selector click
+        document.querySelectorAll('.status-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                if (currentBuyer) {
+                    currentBuyer.status = this.dataset.status;
+                    updateStatusSelector(this.dataset.status);
+                    renderBuyersTable();
+                }
+            });
+        });
+
+        function editBuyer() {
+            alert('Funcionalidade de edição — em uma versão completa, abriria formulário de edição dos dados do buyer.');
+        }
+
+        // ==================== EXPORTAÇÃO ====================
+        function populateExportMandatos() {
+            const select = document.getElementById('export-mandato');
+            select.innerHTML = '<option value="">Todos os mandatos</option>' + 
+                mockMandatos.map(m => `<option value="${m.id}">${m.nome}</option>`).join('');
+        }
+
+        function exportCurrentList() {
+            navigateTo('exportar');
+        }
+
+        function exportToCSV() {
+            const headers = ['Nome', 'Tipo', 'Setor', 'Score', 'Status', 'Localização', 'Racional IA'];
+            const rows = filteredBuyers.map(b => [
+                b.nome,
+                b.tipo,
+                b.setor,
+                b.score,
+                b.status,
+                b.local,
+                `"${b.racional.replace(/"/g, '""')}"`
+            ]);
+
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            downloadFile(csv, `buyers_${currentMandato ? slugify(currentMandato.nome) : 'all'}.csv`, 'text/csv');
+            
+            alert('Lista exportada em CSV com sucesso!');
+        }
+
+        function exportToPDF() {
+            alert('Em uma versão completa, geraria um PDF profissional com a lista de buyers, scores e análises.\n\nPara esta versão protótipo, utilize a exportação CSV.');
+        }
+
+        function exportToJSON() {
+            const json = JSON.stringify(filteredBuyers, null, 2);
+            downloadFile(json, `buyers_${currentMandato ? slugify(currentMandato.nome) : 'all'}.json`, 'application/json');
+            alert('Dados exportados em JSON com sucesso!');
+        }
+
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function slugify(text) {
+            return text.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').substring(0, 30);
+        }
+
+        // ==================== UTILITÁRIOS ====================
+        function formatDate(dateStr) {
+            if (!dateStr || dateStr === '—') return '—';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('pt-BR');
+        }
+
+        // Fechar modal ao clicar fora
+        document.getElementById('buyer-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Preencher tabela inicial
+            renderBuyersTable();
+        });
+    </script>
+</body>
+</html>
